@@ -1,0 +1,107 @@
+---
+# ═══════════════════════════════════════════════════════════════════════════
+# Playbook 04: Deploy Database Tier - 데이터베이스 및 스토리지 계층 구축
+# Source: postgresqldb/site.yml (Synced on User Request)
+# ═══════════════════════════════════════════════════════════════════════════
+
+# 1. Proxy (HA / LB / Router)
+- name: Build Proxy (HA / LB / Router)
+  hosts: DB_Proxies
+  gather_facts: true
+  become: true
+
+  pre_tasks:
+    - import_tasks: tasks/detect_nics.yml
+    - name: Load proxy non-secret vars
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/proxy/main.yml"
+
+    - name: Load proxy secret vars (vault)
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/proxy/vault.yml"
+
+  roles:
+    - proxy
+
+  tags: ['proxy']
+
+
+# 2. etcd cluster
+- name: Build etcd cluster
+  hosts: ETCD_Cluster
+  gather_facts: true
+  become: true
+
+  pre_tasks:
+    - name: Load DB non-secret vars
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/etcd/main.yml"
+
+
+  roles : 
+    - etcd
+  tags: ['etcd']
+
+
+# 3. PostgreSQL / Patroni infra (최초 1회 or 장애 시만)
+- name: Build DB Infra (PostgreSQL / Patroni)
+  hosts: DB_Cluster
+  serial: 1
+  gather_facts: true
+  become: true
+
+  pre_tasks:
+    - name: Load DB non-secret vars
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/main.yml"
+
+    - name: Load DB secret vars (vault)
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/vault.yml"
+
+  roles:
+    - db
+
+  tags: ['db_infra']
+
+
+# 4. Backup node / storage
+- name: Build Backup / Storage
+  hosts: DB-Backup, Storage
+  gather_facts: true
+  become: true
+
+  pre_tasks:
+    - name: Load DB non-secret vars
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/main.yml"
+
+    - name: Load DB secret vars (vault)
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/vault.yml"
+
+  roles:
+    - backup
+
+  tags: ['backup']
+
+
+# 5. DB Objects (appdb / schema / tables / grants)
+- name: Build DB Objects (dbT)
+  hosts: DB_Servers
+  gather_facts: false
+  become: true
+
+  pre_tasks:
+    - name: Load DB non-secret vars
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/main.yml"
+
+    - name: Load DB secret vars (vault)
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/group_vars/db/vault.yml"
+
+  roles:
+    - dbT
+
+  tags: ['dbT']
