@@ -3,7 +3,7 @@ pipeline {
 
     parameters {
         choice(name: 'PLAYBOOK', choices: ['site.yml'], description: 'Select the database playbook to run')
-        string(name: 'LIMIT', defaultValue: 'all', description: 'Target hosts limit (e.g. DB_Servers, !DB-Backup). Default: all')
+        string(name: 'LIMIT', defaultValue: 'all', description: 'Target hosts limit (e.g. proxy, db_cluster). Default: all')
         booleanParam(name: 'DRY_RUN', defaultValue: false, description: 'Run in check mode (dry-run)?')
     }
 
@@ -22,6 +22,8 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+                // ⚠️ Create Vault Password File Hardcoded (Security Warning: Avoid in real prod)
+                sh 'echo "centos" > .vault_pass'
             }
         }
 

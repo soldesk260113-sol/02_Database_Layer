@@ -1,13 +1,11 @@
-# ═══════════════════════════════════════════════════════════════════════════
-# group_vars/proxy/main.yml - DB Proxy 설정
-# ═══════════════════════════════════════════════════════════════════════════
-
 # vault 자동 로드용 경로
-proxy_vault_vars_file: "{{ playbook_dir }}/../group_vars/proxy/vault.yml"
+proxy_vault_vars_file: "{{ playbook_dir }}/group_vars/proxy/vault.yml"
+proxy_nat_use_iptables_services: true
+proxy_internal_cidr: "10.2.3.0/24"
 
 # OS / NIC 고정값 (문서 확정)
-proxy_external_iface: "ens160"   # 10.2.2.0/24
-proxy_internal_iface: "ens192"   # 10.2.3.0/24
+proxy_external_iface: "{{ nic1_interface | default('ens160') }}"   # 10.2.2.0/24
+proxy_internal_iface: "{{ nic2_interface | default('ens192') }}"   # 10.2.3.0/24
 
 # VIP 2개 (문서 확정)
 proxy_external_vip: "10.2.2.254"
@@ -32,19 +30,25 @@ haproxy_listen_port: 5432
 # Patroni REST API
 patroni_rest_port: 8008
 patroni_master_path: "/master"
+proxy_check_host: "localhost"
 
-# DB 노드 목록 (HAProxy Backend 설정용)
-# 설명: HAProxy가 헬스체크하고 라우팅할 실제 DB 서버들의 정보
+# DB 노드 목록 (실제 값)
 db_nodes:
-   - name: "DB-Active"
-     host: "10.2.3.2"
-     pg_port: 5432
-     patroni_port: 8008
-   - name: "DB-Standby"
-     host: "10.2.3.3"
-     pg_port: 5432
-     patroni_port: 8008
-   - name: "DB-Backup"
-     host: "10.2.3.4"
-     pg_port: 5432
-     patroni_port: 8008
+  - name: "db-a"
+    host: "10.2.3.2"
+    pg_port: 5432
+    patroni_port: 8008
+
+  - name: "db-s"
+    host: "10.2.3.3"
+    pg_port: 5432
+    patroni_port: 8008
+
+  # db-b는 백업 전용이면 LB 대상 아님 → 템플릿에서 자동 스킵되게 표시
+  - name: "db-b"
+    host: "10.2.3.4"
+    pg_port: 5432
+    patroni_port: 8008
+    role: "backup"
+    patroni_enabled: false
+

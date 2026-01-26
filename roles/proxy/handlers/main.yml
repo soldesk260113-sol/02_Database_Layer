@@ -1,4 +1,7 @@
 ---
+- name: reboot system
+  reboot:
+    reboot_timeout: 600
 - name: restart iptables
   ansible.builtin.service:
     name: iptables

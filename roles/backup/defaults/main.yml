@@ -1,10 +1,12 @@
 ---
-# NFS export directory (backup repository)
-backup_nfs_export_dir: "/exports/pgbackrest"
+# roles/backup/defaults/main.yml
 
-# NFS mount point on clients
-backup_nfs_mount_point: "/var/lib/pgbackrest"
+# dbb 로컬에 저장하는 full copy 백업 기본값
+fullcopy_backup_dir: "/var/backups/postgresql"
+fullcopy_log_file: "/var/log/db_fullcopy_backup.log"
 
-# NFS server host (inventory group 'backup_server' 첫번째를 기본으로 사용)
-backup_nfs_server_host: "{{ groups['backup_server'][0] | default('storageVM') }}"
+fullcopy_pg_port: 5432
+fullcopy_retention_files: 7
 
+backup_cron_hour: "2"
+backup_cron_minute: "10"

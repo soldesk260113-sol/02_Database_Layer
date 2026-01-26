@@ -1,21 +1,12 @@
 ---
-- import_tasks: nfs_server.yml
-  when: inventory_hostname == 'storageVM'
+# roles/backup/tasks/main.yml
 
-- import_tasks: nfs_client.yml
-  when: inventory_hostname == 'dbb'
+# ------------------------------------------------------------------
+# Storage 서버 없이도 동작하는 "Full Copy" 백업
+# - 백업 노드(dbb) 로컬 디스크에 pg_basebackup(tar.gz) 저장
+# - Primary 판별은 etcd(Patroni DCS)에서 leader key를 읽어 결정
+# ------------------------------------------------------------------
 
-# (추가) DB-B에 pgBackRest 설치/설정/스탠자
-- import_tasks: pgbackrest_install.yml
-  when: inventory_hostname == 'dbb'
-
-- import_tasks: pgbackrest_config.yml
-  when: inventory_hostname == 'dbb'
-
-- import_tasks: pgbackrest_stanza.yml
-  when: inventory_hostname == 'dbb'
-
-# DB-B에서 백업 스크립트 배포 및 크론 등록
-- import_tasks: db_backup_cron.yml
-  when: inventory_hostname == 'dbb'
+- import_tasks: fullcopy_backup.yml
+  when: inventory_hostname in groups.get('backup_clients', [])
 
