@@ -24,6 +24,7 @@
       - wheel
     executable: pip3
     state: latest
+    extra_args: "--default-timeout=120 --retries 10"
 
 # v2 client 제거 (Patroni가 실수로 etcd v2로 붙는 경우 방지)
 - name: Remove python-etcd (v2 client) if present
@@ -45,6 +46,7 @@
       - "protobuf"
     executable: pip3
     state: latest
+    extra_args: "--default-timeout=120 --retries 10"
 
 # patroni.yml 렌더링 (postgres가 읽을 수 있어야 함)
 - name: Ensure /etc/patroni.yml permissions (readable by postgres)

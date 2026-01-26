@@ -24,7 +24,11 @@
     url: "{{ etcd_download_url }}"
     dest: "/tmp/etcd-{{ etcd_version }}.tar.gz"
     mode: "0644"
+    timeout: 120
   register: etcdctl_dl
+  until: etcdctl_dl is succeeded
+  retries: 10
+  delay: 5
 
 - name: Extract etcdctl binary
   ansible.builtin.unarchive:

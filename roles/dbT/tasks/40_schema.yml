@@ -10,5 +10,6 @@
     login_password: "{{ patroni_superuser_password }}"
     query: |
       CREATE SCHEMA IF NOT EXISTS {{ app_schema }};
+      CREATE SCHEMA IF NOT EXISTS {{ api_schema }};
   when: patroni_is_primary | bool
 
