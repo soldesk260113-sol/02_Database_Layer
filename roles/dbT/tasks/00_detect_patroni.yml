@@ -29,4 +29,3 @@
       - "patroni_is_primary={{ patroni_is_primary }}"
       - "HTTP_status={{ patroni_http_status }}"
       - "detected_role={{ patroni_detected_role }}"
-
